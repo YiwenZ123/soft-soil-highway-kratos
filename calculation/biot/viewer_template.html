@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:">
+<title>深厚软基路堤 · 沉降与孔压时程</title>
+<style>
+:root{--ink:#173744;--mute:#55717b;--green:#056b64;--orange:#ad531f;--line:#d6e0df;--paper:#fff;--ground:#f1f5f4}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--ground);font:14px/1.55 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+header{color:#fff;background:linear-gradient(110deg,#12343e,#154e50)}
+.wrap{width:min(1220px,94%);margin:auto}
+header .wrap,.row,.btns,.control,.keys,.charthead,.legend,.headnote{display:flex;align-items:center;gap:12px}
+header .wrap,.row,.charthead{justify-content:space-between;flex-wrap:wrap}
+header .wrap{padding:23px 0 25px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(23px,2.3vw,32px);font-weight:630;letter-spacing:.02em}
+h2{font-size:17px;font-weight:650}
+.headnote{color:#b3d9d7;font-size:12px;font-weight:500;letter-spacing:.1em;margin-bottom:4px}
+.brand{display:flex;align-items:center;gap:17px}
+.switch{display:flex;align-items:stretch;padding:3px;border-radius:10px;background:#edf3f3;gap:3px}
+header .switch{background:#092d3690;box-shadow:0 0 0 1px #fff2}
+button,select{font:inherit;line-height:1.4;white-space:nowrap;cursor:pointer;color:var(--ink);border-radius:7px;background:#fff;border:1px solid #cfdcda;padding:7px 12px}
+button:hover,select:hover{background:#e6f1f0;border-color:#8fbcb6}
+button:disabled{opacity:.42;cursor:default}
+:focus-visible{outline:3px solid #cc7729;outline-offset:2px}
+.switch button{background:none;border:0;color:#43606c;font-weight:550;padding:7px 17px}
+.switch button[aria-pressed=true]{background:#fff;color:var(--green);box-shadow:0 1px 4px #17374420}
+header .switch button{color:#cae2df;padding:10px 20px}
+header .switch button[aria-pressed=true]{background:#e0f3ed;color:#16483e}
+main{padding:16px 0}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:13px;padding:18px 23px;box-shadow:0 2px 4px #112f3503}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);padding:0 0 16px;border-bottom:1px solid var(--line)}
+.stat{padding:0 8%}
+.stat:first-child{padding-left:0}
+.stat:last-child{padding-right:0}
+.stat+.stat{border-left:1px solid var(--line)}
+.stat span,.muted,.keys,.charthead small,footer,.note{font-size:13px;color:var(--mute)}
+.stat strong{display:inline-block;font-size:clamp(24px,2.3vw,32px);line-height:1.4;font-weight:620;letter-spacing:-.03em}
+.stat small{margin-left:6px;color:var(--mute);font:500 13px/1.4 system-ui}
+.stat .val{white-space:nowrap}
+.stat .detail{font-size:12px;color:var(--mute)}
+.teal{color:var(--green)}.rust{color:var(--orange)}
+.control{margin-top:16px;gap:16px}
+.btns{gap:5px}
+.btns button{padding:7px 11px;height:36px}
+#play{display:flex;justify-content:center;align-items:center;gap:5px;background:var(--green);border-color:var(--green);color:#fff;min-width:78px}
+#play:hover{background:#004f4a}
+#stamp{min-width:170px;line-height:1.5}
+#stamp b{font-size:16px}
+#stage{color:var(--green);font-size:12px}
+.slider{flex:1;min-width:145px;display:flex;flex-direction:column;justify-content:center}
+input[type=range]{width:100%;margin:0;cursor:pointer;accent-color:var(--green);height:20px}
+.range-labels{display:flex;justify-content:space-between;font-size:11px;color:var(--mute)}
+.keys{margin-top:12px;gap:6px;flex-wrap:wrap}
+.keys button{padding:4px 10px;color:var(--mute);font-size:12px}
+.keys button[aria-pressed=true]{color:#06594f;background:#e6f3ef;border-color:#72b1a7}
+.hint{margin-left:auto;font-size:12px;color:var(--mute)}
+.map,.charts,.footnotes{margin-top:14px}
+.map{padding-bottom:14px}
+.map h2{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.map h2 span{font-weight:400;font-size:13px;color:var(--mute)}
+canvas{width:100%;height:216px;display:block;cursor:crosshair}
+#section{height:clamp(275px,31vw,410px);margin:5px 0}
+.legend{flex-wrap:wrap;justify-content:space-between;gap:8px}
+.colorblock{display:flex;gap:16px;align-items:center;flex:1;min-width:235px}
+#unit{font-size:12px}
+#scale{width:min(400px,70%)}
+#ramp{height:9px;border-radius:2px}
+#ticks{position:relative;height:18px;font-size:11px;color:var(--mute)}
+#ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+#read{font-size:13px;background:#f0f5f4;padding:5px 11px;border-radius:5px}
+.note{line-height:1.7;margin-top:10px;font-size:12px}
+.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.charthead{gap:5px}
+.charthead strong{font:600 17px system-ui;white-space:nowrap}
+.charthead h2{font-size:16px}
+.charts .panel{padding-bottom:10px}
+.footnotes{font-size:13px;color:#385865;line-height:1.8;padding:14px 19px;background:#e3edeb;border-radius:10px}
+.footnotes p+p{margin-top:4px}
+#caution{color:#8c421b}
+footer{padding:0 0 20px;font-size:12px}
+@media(max-width:860px){
+ .stats{grid-template-columns:1fr 1fr;gap:12px 0}.stat:nth-child(3){padding-left:0;border-left:0}
+ .control{flex-wrap:wrap;gap:10px}.slider{order:5;flex-basis:100%}#stamp{flex:1;min-width:115px}
+ .hint{flex-basis:100%;margin-top:3px}.charts{grid-template-columns:1fr}.panel{padding:15px}
+ .legend{display:block}#read{margin-top:8px}.brand{gap:8px}header .wrap{padding:18px 0}.brand svg{width:42px}
+ #section{height:clamp(255px,42vw,335px)}.map h2 span{font-size:12px}.charthead h2{font-size:15px}
+}
+@media(max-width:520px){
+ .headnote{font-size:11px}.brand svg{display:none}.wrap{width:94%}main{padding-top:10px}
+ .panel{padding:12px}.stat{padding:0 4%}.stat .detail{font-size:11px}.stat span,.stat small{font-size:12px}
+ button,select{padding:7px 8px}.btns button{padding:6px 8px}#play{min-width:61px}.control{gap:6px}#stamp{flex-basis:100%;display:flex;align-items:center;gap:10px}select{margin-left:auto}
+ .keys{gap:4px}.keys button{padding:4px 7px}.note{font-size:12px}
+ .switch button{padding:7px 13px}.colorblock{gap:22px}#scale{width:65%}
+ .footnotes{padding:11px 14px}.charts .panel{padding-bottom:4px}#read{font-size:12px}
+}
+@media print{body{background:white}.panel{break-inside:avoid;box-shadow:none}header{print-color-adjust:exact}.keys,.btns,.slider,select{display:none}.charts{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header>
+<div class="wrap">
+ <div class="brand">
+ <svg width="60" height="54" viewBox="0 0 60 54" fill="none" stroke="#b4dcd5" stroke-width="1.8" aria-hidden="true">
+ <path d="M3 19h54M10 18 21 8h18l11 10M8 23h44M13 24v21m11-21v21m12-21v21m11-21v21M3 45h54"/>
+ <path d="M5 32h50M5 37h50" stroke="#85bcb2" stroke-dasharray="3 3"/><path d="M20 5h20" stroke="#f1bd7d" stroke-width="3"/></svg>
+ <div><div class="headnote">高等基础工程学　/　高速公路地基处理初步设计</div><h1>深厚软基路堤的沉降与孔压</h1></div>
+ </div>
+ <div class="switch" role="group" aria-label="选择地基方案">
+ <button id="base" aria-pressed="true">桩板方案</button><button id="natural" aria-pressed="false">天然地基</button>
+ </div>
+</div>
+</header>
+<noscript><p>请在支持 JavaScript 的浏览器中打开此离线文件。</p></noscript>
+<main class="wrap">
+<section class="panel" aria-label="当前时步">
+ <div class="stats">
+  <div class="stat"><span id="centerLabel">路中板面累计沉降</span><div class="val"><strong id="center" class="teal"></strong><small>mm</small></div><div class="detail" id="soilDetail"></div></div>
+  <div class="stat"><span id="postLabel">板面工后最大增量</span><div class="val"><strong id="post" class="teal"></strong><small>mm</small></div><div class="detail" id="postDetail"></div></div>
+  <div class="stat"><span>路中 10 m 深超孔压</span><div class="val"><strong class="rust" id="p10"></strong><small>kPa</small></div><div class="detail">压缩为正，已扣除静水压力</div></div>
+  <div class="stat"><span>路中填土及附加荷载</span><div class="val"><strong id="sumLoad"></strong><small>kPa</small></div><div class="detail" id="loads"></div></div>
+ </div>
+ <div class="control">
+   <div id="stamp"><b id="time"></b><div id="stage"></div></div>
+   <div class="btns"><button id="prev" aria-label="上一个计算时步" title="上一步">◀</button><button id="play">▶ 播放</button><button id="next" aria-label="下一个计算时步" title="下一步">▶</button></div>
+   <div class="slider">
+    <input type="range" min="0" step="1" id="step" aria-label="计算时步">
+    <div class="range-labels"><span>开工</span><span id="count"></span><span>第 144 月</span></div>
+   </div>
+   <select id="speed" aria-label="播放速度"><option value="360">慢速</option><option value="175" selected>常速</option><option value="70">快速</option></select>
+ </div>
+ <nav class="keys" aria-label="跳至关键时刻">
+   <button data-m="0">开工</button><button data-m="17.5" data-j="1">填筑完成</button><button data-m="24">通车前</button><button data-m="24" data-j="1">通车后</button><button data-m="36">运营 1 年</button><button data-m="84">运营 5 年</button><button data-m="144">运营 10 年</button>
+   <span class="hint">滑块按计算步排列。每次加荷前后各有一帧。</span>
+ </nav>
+</section>
+<section class="map panel">
+ <div class="row">
+ <h2>右半幅土体剖面 <span id="extent"></span></h2>
+ <div class="switch" role="group" aria-label="切换场量"><button id="pressure" aria-pressed="true">超孔压</button><button id="settlement" aria-pressed="false">土体沉降</button></div>
+ </div>
+ <canvas id="section" role="img" aria-label="软土地基剖面场。移动指针或轻触以读取指定位置的数值。"></canvas>
+ <div class="legend">
+ <div class="colorblock"><b id="unit"></b><div id="scale"><div id="ramp"></div><div id="ticks"></div></div></div>
+ <div id="read"></div>
+ </div>
+ <p id="mapNote" class="note"></p>
+</section>
+<div class="charts">
+ <section class="panel"><div class="charthead"><h2 id="traceTitle"></h2><strong class="teal" id="sBadge"></strong></div><canvas id="sPlot" role="img" aria-label="路中累计沉降随时间变化"></canvas></section>
+ <section class="panel"><div class="charthead"><h2>路中 10 m 深超孔压</h2><strong class="rust" id="pBadge"></strong></div><canvas id="pPlot" role="img" aria-label="路中十米深超孔隙水压力随时间变化"></canvas></section>
+</div>
+<div class="footnotes">
+ <p><b>读图方法　</b>曲线横轴为开工后实际月数，浅色区为施工期。点击曲线可定位时步。工后增量以第 24 月加车载前为零点，逐点相减后取最大值，包含通车瞬间的跳变。</p>
+ <p id="caution"></p>
+ <p><b>模型范围　</b>二维平面应变，按对称面取右半幅，软土厚 20 m。采用 Kratos GeoMechanics 的位移与孔压耦合单元，自编程序组装和时步求解。土体位移向下为正，负值代表隆起。</p>
+</div>
+</main>
+<footer class="wrap row"><span>课程设计　·　Biot 固结计算　·　基本网格 50 × 20 单元</span><span>全部数据随文件保存，可离线查看</span></footer>
+<script id="data" type="application/json">__FIELD_DATA__</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const all=JSON.parse($('data').textContent);
+const keys=Array.from(document.querySelectorAll('[data-m]'));
+const format=(x,n=2)=>Number(x).toFixed(n);
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const events={9:'桩自重',12:'板自重',23:'路面增重',24:'车辆荷载'};
+const palette={
+  pressure:['#f5f8ef','#bce0de','#6cb6bc','#3381a0','#19476e'],
+  settlement:['#fbf8e9','#f5d690','#e89d5a','#c65e3a','#87353a']
+};
+const scales={
+  base:{pressure:[0,.55,1.1,1.65,2.2],settlement:[0,7,14,21,28]},
+  natural:{pressure:[0,27,54,81,108],settlement:[-300,0,250,500,750,1000]}
+};
+let scenario='base', kind='pressure', model=all.base, index=model.m.length-1, timer=0, probe=[0,10];
+const charts={}, raster=document.createElement('canvas');
+let box, colors;
+function unpack(field){
+  if(field.arr)return;
+  const s=atob(field.data), size=field.rows*field.cols, out=new Int32Array(size*model.m.length);
+  let pos=0;
+  for(let i=0;i<out.length;i++){
+    let u=0,shift=0,c;
+    do{
+      if(pos>=s.length||shift>28)throw Error('场量数据不完整');
+      c=s.charCodeAt(pos++);u|=(c&127)<<shift;shift+=7;
+    }while(c&128);
+    out[i]=(i>=size?out[i-size]:0)+((u>>>1)^-(u&1));
+  }
+  if(pos!==s.length)throw Error('场量长度与时步不符');
+  field.arr=out;
+}
+function setScale(){
+  const ticks=scales[scenario][kind];
+  const tone=palette[kind].slice();
+  if(ticks[0]<0)tone.unshift('#497ba2');
+  const pct=n=>(n-ticks[0])/(ticks.at(-1)-ticks[0])*100;
+  $('ramp').style.background='linear-gradient(to right,'+tone.map((c,i)=>c+' '+pct(ticks[i])+'%').join(',')+')';
+  $('ticks').innerHTML=ticks.map(v=>'<span style="left:'+pct(v)+'%">'+v+'</span>').join('');
+  $('unit').textContent=kind==='pressure'?'超孔压 / kPa':'沉降 / mm';
+  const rgb=tone.map(c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)));
+  colors=Array.from({length:1025},(_,i)=>{
+    const v=i/1024*100;
+    let j=0;while(j<ticks.length-2&&v>pct(ticks[j+1]))j++;
+    const w=(v-pct(ticks[j]))/(pct(ticks[j+1])-pct(ticks[j]));
+    return rgb[j].map((x,k)=>Math.round(x*(1-w)+rgb[j+1][k]*w));
+  });
+}
+function value(x,z){
+  const f=model[kind], w=f.cols,h=f.rows;
+  const X=clamp(x/75,0,1)*(w-1),Y=clamp((z-model.z0)/(20-model.z0),0,1)*(h-1);
+  const j=Math.min(w-2, Math.floor(X)),i=Math.min(h-2,Math.floor(Y));
+  const u=X-j,v=Y-i,k=(index*h+i)*w+j,d=f.arr;
+  return ((1-v)*((1-u)*d[k]+u*d[k+1])+v*((1-u)*d[k+w]+u*d[k+w+1]))/f.scale;
+}
+function setCanvas(id){
+  const el=$(id),ctx=el.getContext('2d'),W=el.clientWidth,H=el.clientHeight;
+  const dpr=Math.min(2,window.devicePixelRatio||1);
+  el.width=Math.round(W*dpr);el.height=Math.round(H*dpr);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  function label(str,x,y,align='center',color='#48636e',size=12,bold=400){
+    ctx.font=bold+' '+size+'px system-ui,"PingFang SC","Microsoft YaHei",sans-serif';
+    ctx.fillStyle=color;ctx.textAlign=align;ctx.textBaseline='middle';ctx.fillText(str,x,y);
+  }
+  function line(x,y,u,v,c='#d1ddde',dash=[],width=1){
+    ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(u,v);ctx.strokeStyle=c;ctx.lineWidth=width;
+    ctx.setLineDash(dash);ctx.stroke();ctx.setLineDash([]);
+  }
+  return {ctx,W,H,label,line};
+}
+function paintField(){
+  const ticks=scales[scenario][kind];
+  const w=raster.width=700,h=raster.height=200;
+  const c=raster.getContext('2d'),image=c.createImageData(w,h),rgba=image.data;
+  const min=ticks[0],scale=1024/(ticks.at(-1)-min);
+  for(let i=0,k=0;i<h;i++){
+    const z=model.z0+(20-model.z0)*(i+.5)/h;
+    for(let j=0;j<w;j++){
+      const val=value(75*(j+.5)/w,z),color=colors[clamp(Math.round((val-min)*scale),0,1024)];
+      rgba[k++]=color[0];rgba[k++]=color[1];rgba[k++]=color[2];rgba[k++]=255;
+    }
+  }
+  c.putImageData(image,0,0);
+}
+function readProbe(){
+  const n=kind==='pressure'?3:2;
+  $('read').textContent='距路中 '+format(probe[0],1)+' m　深 '+format(probe[1],1)+' m　'+format(value(...probe),n)+(kind==='pressure'?' kPa':' mm');
+}
+function section(){
+  const {ctx:g,W,H,line,label}=setCanvas('section');
+  const mobile=W<600, left=mobile?29:48,right=W-(mobile?10:22),top=mobile?60:Math.round(H*.213),base=H-58;
+  const X=x=>left+(right-left)*x/75,Y=z=>top+(base-top)*z/20, nat=scenario==='natural';
+  box={left,right,top,base};
+  const m=model.m[index],j=model.jump[index],hasPile=!nat&&(m>9||(m===9&&j)),hasPlate=!nat&&(m>12||(m===12&&j));
+  const z0=model.z0;
+  g.drawImage(raster,left,Y(z0),right-left,base-Y(z0));
+  g.fillStyle='#e1dfd7';g.fillRect(left,base,right-left,23);
+  for(let x=left;x<right-11;x+=11)line(x,base+19,x+10,base+4,'#c2c2b6');
+  g.fillStyle='#e1dfd7';g.fillRect(X(51)-19,base+1,38,21);
+  label('基岩',X(51),base+12,'center','#5c5b55',11,600);
+  for(let z=0;z<=20;z+=5){
+    line(left-4,Y(z),left,Y(z),'#8a9ea3');label(z,left-8,Y(z),'right','#526d71',11);
+    if(z>0&&z<20)line(left,Y(z),right,Y(z),'#284b542e',[3,5]);
+  }
+  label('深度 / m',0,12,'left','#55717b',11);
+  for(const x of [0,15,30,45,60,75]){
+    line(X(x),base+23,X(x),base+27,'#80979a');
+    label(x,X(x),base+35,'center','#526d71',11);
+  }
+  label('距路中横向距离 / m',(left+right)/2,H-6,'center','#55717b',11);
+  line(left,top,left,base,'#2a494f');line(left,base,right,base,'#566769');
+  const h=model.fill[index]/19;
+  const rimY=top-(top-24)*h/6;
+  if(h>0){
+    g.beginPath();g.moveTo(left,top);g.lineTo(left,rimY);g.lineTo(X(18),rimY);
+    g.lineTo(X(30),top);g.closePath();g.fillStyle='#e6d1ab';g.fill();g.strokeStyle='#9e794f';g.lineWidth=1;g.stroke();
+    if(h>=4)label(mobile?'填土':'填土  '+h+' m',X(9),(top+rimY)/2,'center','#66492e',11,600);
+  }
+  if(model.road[index])line(left,rimY,X(18),rimY,'#455861',[],4);
+  if(model.car[index]){
+    for(let x=1.5;x<18;x+=3){
+      if(X(x)<49)continue;
+      const u=X(x);line(u,rimY-14,u,rimY-4,'#b75922',[],1.4);
+      line(u-2.5,rimY-7,u,rimY-4,'#b75922',[],1.4);line(u+2.5,rimY-7,u,rimY-4,'#b75922',[],1.4);
+    }
+  }
+  if(h>0){
+    label(mobile?'路肩':'路肩 18 m',X(18)+8,rimY-2,'left','#83603a',11);
+    if(!mobile)label('坡脚 30 m',X(30),top-15,'center','#83603a',11);
+  }
+  if(hasPile){
+    const pw=clamp(X(.8)-left,2,10);
+    for(let x=0;x<=30;x+=3){
+      const u=X(x),w=x===0?pw/2:pw;
+      g.fillStyle='rgba(255,255,255,.38)';g.strokeStyle='rgba(32,62,70,.62)';g.lineWidth=.8;
+      g.fillRect(u-(x?pw/2:0),Y(z0),w,base+16-Y(z0));
+      g.strokeRect(u-(x?pw/2:0),Y(z0),w,base+16-Y(z0));
+    }
+  }
+  if(hasPlate){
+    g.fillStyle='#475761';g.fillRect(left,top,X(31.5)-left,Y(z0)-top);
+    line(X(31.5),top,X(36),top-21,'#435e6a');
+    label(mobile?'承台板':'承台板边缘 31.5 m',X(36)+3,top-23,'left','#284654',11,600);
+  }
+  const drainX=nat?left:X(31.5);
+  line(drainX,top,right,top,'#068b83',[5,3],2);
+  label(nat?'地表排水':'板外排水',X(63),top-13,'center','#056b64',11,600);
+  const u=X(probe[0]),v=Y(probe[1]);
+  g.beginPath();g.arc(u,v,4,0,Math.PI*2);g.fillStyle='#132f3c';g.fill();g.lineWidth=2;g.strokeStyle='#fff';g.stroke();
+  readProbe();
+}
+function drawChart(id,series,top,c){
+  const {ctx:g,W,H,line,label}=setCanvas(id);
+  const l=38,r=W-15,t=27,b=H-34;
+  const X=x=>l+(r-l)*x/144,Y=y=>b-(b-t)*y/top;
+  charts[id]={l,r,t,b,top,series};
+  g.fillStyle='#edf3f3';g.fillRect(l,t,X(24)-l,b-t);
+  for(let i=0;i<=4;i++){
+    const v=i*top/4,y=Y(v);line(l,y,r,y,'#dce5e5');label(+v.toFixed(2),l-6,y,'right','#56727a',11);
+  }
+  for(let m=0;m<=144;m+=24)label(m,X(m),b+13,'center','#56727a',11);
+  label('施工',X(12),13,'center','#627b82',11);
+  label('运营',X(84),13,'center','#627b82',11);
+  label('开工后月数',(l+r)/2,H-5,'center','#56727a',11);
+  line(X(24),t,X(24),b,'#8da1a8',[4,3]);
+  const a=model[series];
+  function path(end){g.beginPath();g.moveTo(l,Y(a[0]));for(let i=1;i<=end;i++)g.lineTo(X(model.m[i]),Y(a[i]));}
+  path(a.length-1);g.lineWidth=1.5;g.strokeStyle=c+'70';g.stroke();
+  path(index);g.strokeStyle=c;g.lineWidth=2;g.stroke();
+  const x=X(model.m[index]),y=Y(a[index]);
+  g.lineTo(x,b);g.lineTo(l,b);g.closePath();g.fillStyle=c+'13';g.fill();
+  line(x,t,x,b,c,[3,3]);g.beginPath();g.arc(x,y,4.5,0,Math.PI*2);g.fillStyle=c;g.fill();g.strokeStyle='#fff';g.lineWidth=1.5;g.stroke();
+}
+function draw(){
+  section();
+  drawChart('sPlot','s',scenario==='base'?32:1000,'#046b63');
+  drawChart('pPlot','p',scenario==='base'?2:100,'#ad531f');
+}
+function render(){
+  const nat=scenario==='natural',a=model,i=index,m=a.m[i],j=a.jump[i],pre=m===a.m[i+1];
+  const surface=nat?'地表':'板面',last=a.m.length-1;
+  $('centerLabel').textContent=$('traceTitle').textContent='路中'+surface+'累计沉降';
+  $('center').textContent=format(a.s[i]);
+  $('sBadge').textContent=format(a.s[i])+' mm';
+  $('soilDetail').textContent=nat?'相对开工时地表':'板底下土体 '+format(a.soil[i],3)+' mm';
+  $('postLabel').textContent=surface+'工后最大增量';
+  $('post').textContent=i<a.ref?'—':format(a.post[i]);
+  $('postDetail').textContent=i<a.ref?'尚未通车':i===a.ref?'工后沉降基准时刻':'距路中 '+format(a.xpost[i],2)+' m';
+  $('p10').textContent=format(a.p[i],3);
+  $('pBadge').textContent=format(a.p[i],3)+' kPa';
+  $('sumLoad').textContent=a.fill[i]+a.road[i]+a.car[i];
+  $('loads').textContent='填土 '+a.fill[i]+' · 路面 '+a.road[i]+' · 车辆 '+a.car[i];
+  $('time').textContent='第 '+m+' 月'+(m===24?(j?' · 通车后':' · 通车前'):'');
+  const event=events[m]?events[m]+'施加':'第 '+Math.round(m-11.5)+' 级填筑';
+  $('stage').textContent=(j||pre)?event+(j?'后':'前'):m>24?'运营第 '+(m-24)+' 个月':m===0?'开工基准':m<12.5?'施工准备期':m<17.5?'分级填筑':m<23?'填筑后静置':'通车准备';
+  $('step').max=last;$('step').value=i;
+  $('step').setAttribute('aria-valuetext',$('time').textContent+' '+$('stage').textContent);
+  $('count').textContent='第 '+(i+1)+' / '+(last+1)+' 帧';
+  $('prev').disabled=i===0;$('next').disabled=i===last;
+  keys.forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.m===m&&+(b.dataset.j||0)===j)));
+  $('extent').textContent=nat?'天然地基　·　地表至 20 m':'桩板方案　·　板底标高至 20 m';
+  $('mapNote').textContent='移动指针或轻触剖面读数。'+(nat?'':'桩板为位置示意，色带仅表示桩间土。')+'同一方案的色标在各时步保持一致，切换方案时量程改变。'+(kind==='pressure'&&!nat?'低于零的微小超孔压用零值颜色表示。':'');
+  $('caution').textContent=nat?'天然地基的稳定性不足。此处为线弹性对照计算，未模拟破坏后的大变形，结果不能用于指导直接填筑。':'板面沉降与板下土体位移分别计算。此处展示基本工况的桩土耦合响应，未叠加填料剩余压密等路面沉降分量，设计验算见报告。';
+  unpack(a[kind]);paintField();draw();
+}
+function stop(){
+  clearInterval(timer);timer=0;$('play').textContent='▶ 播放';
+}
+function start(){
+  if(index===model.m.length-1){index=0;render()}
+  $('play').textContent='Ⅱ 暂停';
+  timer=setInterval(()=>{
+    if(index<model.m.length-1){index++;render()}
+    if(index===model.m.length-1)stop();
+  },+$('speed').value);
+}
+function seek(i){stop();index=clamp(i,0,model.m.length-1);render()}
+function findFrame(m,j){
+  const i=model.m.findIndex((t,n)=>t===m&&model.jump[n]===j);
+  return i>=0?i:model.m.indexOf(m);
+}
+function pick(name,switchCase){
+  stop();
+  if(switchCase){
+    const m=model.m[index],jump=model.jump[index];
+    scenario=name;model=all[name];index=Math.max(0,findFrame(m,jump));
+    probe[1]=Math.max(model.z0,probe[1]);
+  }else kind=name;
+  ['natural','base','pressure','settlement'].forEach(x=>$(x).setAttribute('aria-pressed',String(x===kind||x===scenario)));
+  setScale();render();
+}
+['natural','base'].forEach(x=>$(x).onclick=()=>pick(x,true));
+['pressure','settlement'].forEach(x=>$(x).onclick=()=>pick(x,false));
+keys.forEach(b=>b.onclick=()=>seek(findFrame(+b.dataset.m,+(b.dataset.j||0))));
+$('play').onclick=()=>timer?stop():start();
+$('speed').onchange=()=>{if(timer){stop();start()}};
+$('prev').onclick=()=>seek(index-1);$('next').onclick=()=>seek(index+1);
+$('step').oninput=e=>seek(+e.target.value);
+function pointer(e){
+  const rect=$('section').getBoundingClientRect(),x=e.clientX-rect.left,y=e.clientY-rect.top;
+  if(x<box.left||x>box.right||y<box.top||y>box.base)return;
+  probe=[75*(x-box.left)/(box.right-box.left),Math.max(model.z0,20*(y-box.top)/(box.base-box.top))];
+  section();
+}
+$('section').onpointermove=pointer;$('section').onpointerdown=pointer;
+$('section').onpointerleave=()=>{probe=[0,10];section()};
+['sPlot','pPlot'].forEach(id=>$(id).onclick=e=>{
+  const c=charts[id],rect=$(id).getBoundingClientRect();
+  const target=clamp((e.clientX-rect.left-c.l)/(c.r-c.l)*144,0,144);
+  const y=(c.b-e.clientY+rect.top)*c.top/(c.b-c.t);
+  let best=0;
+  for(let k=1;k<model.m.length;k++){
+    const now=Math.abs(model.m[k]-target),prev=Math.abs(model.m[best]-target);
+    if(now<prev||(now===prev&&Math.abs(model[c.series][k]-y)<Math.abs(model[c.series][best]-y)))best=k;
+  }
+  seek(best);
+});
+window.addEventListener('resize',draw);setScale();render();
+</script>
+</body>
+</html>

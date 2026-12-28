@@ -1,0 +1,2 @@
+# 完整重算。只核对归档数据时只须安装 NumPy。
+-r calculation/biot/requirements.txt

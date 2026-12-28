@@ -1,0 +1,9 @@
+# Python 3.14.7 on macOS arm64
+numpy==2.5.5
+scipy==1.18.1
+matplotlib==3.11.2
+KratosMultiphysics==10.4.0
+KratosStructuralMechanicsApplication==10.4.0
+KratosLinearSolversApplication==10.4.0
+KratosConstitutiveLawsApplication==10.4.0
+KratosGeoMechanicsApplication==10.4.0

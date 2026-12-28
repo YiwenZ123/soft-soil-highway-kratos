@@ -1,0 +1,7 @@
+KratosMultiphysics==10.4.0
+KratosStructuralMechanicsApplication==10.4.0
+KratosLinearSolversApplication==10.4.0
+KratosConstitutiveLawsApplication==10.4.0
+numpy>=2.1
+scipy>=1.15
+matplotlib>=3.9

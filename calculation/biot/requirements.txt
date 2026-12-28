@@ -1,0 +1,2 @@
+-r ../kratos/requirements.txt
+KratosGeoMechanicsApplication==10.4.0
